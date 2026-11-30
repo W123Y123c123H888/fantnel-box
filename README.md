@@ -102,5 +102,8 @@ JAVA=... JAVAC=... AAPT=... ZIPALIGN=... APKSIGNER_JAR=... D8_JAR=... ./tools/bu
 
 ## 许可
 
-外壳代码 MIT；随资源包分发的第三方组件许可见 [`NOTICE.md`](NOTICE.md)。
-其中 **Fantnel 本身是 GPLv3，且不在本仓库内**——需要使用者自行提供。
+本项目整体采用 **GNU GPL v3.0**（见 [LICENSE](LICENSE)）。
+
+这意味着：你可以自由使用、修改、再分发，但**分发二进制（含打包好的 APK）时必须一并提供完整源码**，
+且衍生作品同样要按 GPLv3 发布。第三方组件各自的许可见 [NOTICE.md](NOTICE.md)，
+其中 Fantnel 本身也是 GPLv3，且不在本仓库内（构建资源包时由使用者提供）。

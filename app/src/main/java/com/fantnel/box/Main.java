@@ -1,3 +1,12 @@
+/*
+ * Fantnel Box — Android 外壳（内嵌 proot Linux 环境 + 终端 + Web 控制台）
+ * Copyright (C) 2026 Fantnel Box contributors
+ *
+ * 本程序是自由软件：你可以依照 GNU 通用公共许可证（GPL）第 3 版，
+ * 或（由你选择）任何更新版本重新发布和/或修改它。
+ * 本程序按“希望有用”发布，但不提供任何担保。
+ * 详见项目根目录的 LICENSE。
+ */
 package com.fantnel.box;
 
 import android.app.Activity;
