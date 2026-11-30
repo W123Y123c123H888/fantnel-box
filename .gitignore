@@ -1,0 +1,25 @@
+# 构建产物
+/build/
+/app/build/
+*.apk
+*.aab
+*.idsig
+
+# 大资源（用 tools/build-bootstrap.sh 生成）
+/app/src/main/assets/bootstrap.dat
+/app/src/main/assets/*.tar.gz
+
+# 签名
+*.keystore
+*.jks
+
+# IDE / 本地配置
+local.properties
+.idea/
+*.iml
+.gradle/
+captures/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
