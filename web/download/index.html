@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>下载 · Fantnel Box</title>
+<meta name="description" content="下载 Fantnel Box 1.1.1：Android 7.0+ / arm64 的签名 APK，约 330 MB，GPLv3。" />
+<meta name="theme-color" content="#05070D" />
+<script>try{var t=localStorage.getItem("fn-theme");if(t)document.documentElement.dataset.theme=t;else if(window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";}catch(e){}</script>
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="glow glow-a"></div><div class="glow glow-b"></div><div class="grid"></div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="../index.html">
+    <img src="../assets/logo.svg" alt="" width="30" height="30" />
+    <span>Fantnel <b>Box</b></span>
+  </a>
+  <nav class="links">
+    <a href="../index.html">简介</a>
+    <a href="../guide/index.html">文档</a>
+    <a href="index.html" class="active">下载</a>
+    <a href="../releases/index.html">更新记录</a>
+  </nav>
+  <a class="btn btn-ghost repo-link" href="#" target="_blank" rel="noopener">源码</a>
+  <button class="theme-toggle" id="theme-toggle" aria-label="切换深色模式">
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+
+  <button class="burger" id="burger" aria-label="菜单"><span></span><span></span><span></span></button>
+</header>
+
+<div class="page-hero">
+  <div class="crumb"><a href="../index.html">首页</a> / 下载</div>
+  <h1>下载</h1>
+  <p class="sub">单个 APK 自带整套运行时，不需要额外装 Termux、也不需要 root。</p>
+</div>
+
+<div class="ver">
+  <div class="ver-main">
+    <div>
+      <span class="kicker">LATEST</span>
+      <h2>Fantnel Box 1.1.1</h2>
+      <p class="meta">2026-12-02 · 329.5 MB · 签名 APK</p>
+      <div class="chips">
+        <span class="chip">Android 7.0+</span>
+        <span class="chip">arm64</span>
+        <span class="chip">GPLv3</span>
+        <span class="chip">.NET 10.0.100</span>
+      </div>
+      <p class="sha">SHA-256<br />0421253f19b9842540da32b772ec787f8342f7bd2ce6e7dbc4677b460e773b37</p>
+    </div>
+    <div class="dl-actions">
+      <a class="btn btn-primary repo-release" href="#" target="_blank" rel="noopener">
+        从 Releases 下载<span class="btn-sub">约 330 MB</span>
+      </a>
+      <a class="btn btn-ghost repo-link" href="#" target="_blank" rel="noopener">源码</a>
+    </div>
+  </div>
+
+  <div class="ver-grid">
+    <div class="ver-old">
+      <h3>1.1.0</h3>
+      <p>加入内嵌 Web 控制台；容器时区改为 GMT+8；补齐 CA 证书，修复 .NET 登录时的 SSL 报错。</p>
+    </div>
+    <div class="ver-old">
+      <h3>1.0.0</h3>
+      <p>首个版本：proot 免 root 运行时、内嵌终端、自动执行 fantnel.sh、1 GB 内存上限、TCP 快照。</p>
+    </div>
+  </div>
+</div>
+
+<div class="docs">
+  <nav class="docs-nav">
+    <div class="g">安装</div>
+    <a href="#req" class="active">系统要求</a>
+    <a href="#steps">安装步骤</a>
+    <a href="#verify">校验文件</a>
+    <div class="g">说明</div>
+    <a href="#space">空间占用</a>
+    <a href="#first">首次启动</a>
+  </nav>
+
+  <article class="prose">
+    <h2 id="req">系统要求</h2>
+    <table>
+      <tr><th>项目</th><th>要求</th></tr>
+      <tr><td>系统版本</td><td>Android 7.0（API 24）及以上</td></tr>
+      <tr><td>CPU</td><td>arm64-v8a</td></tr>
+      <tr><td>可用空间</td><td>安装前 ≥ 700 MB，首次启动后累计约 1.4 GB</td></tr>
+      <tr><td>内存</td><td>建议 4 GB 以上（运行时上限可调，默认 1 GB）</td></tr>
+      <tr><td>网络</td><td>仅首次下载 APK 需要；应用离线可运行</td></tr>
+      <tr><td>root</td><td>不需要（有 root 时会以 root 身份运行容器）</td></tr>
+    </table>
+
+    <h2 id="steps">安装步骤</h2>
+    <ol>
+      <li>下载 APK 并用文件管理器点开；</li>
+      <li>系统提示「未知来源」时允许本次安装；</li>
+      <li>安装完成后打开，等待部署界面把运行时解压完（约 10 秒）；</li>
+      <li>看到终端里 Fantnel 的启动日志、控制台页签变亮即可使用。</li>
+    </ol>
+    <div class="tip">覆盖安装不会丢数据；如果改了资源包版本，首次启动会自动重新解压一次。</div>
+
+    <h2 id="verify">校验文件</h2>
+    <p>下载后可以核对 SHA-256（与上面卡片一致）：</p>
+    <pre class="code"><code><span class="c"># Linux / macOS</span>
+sha256sum FantnelBox-1.1.1.apk
+
+<span class="c"># Windows PowerShell</span>
+Get-FileHash .\FantnelBox-1.1.1.apk -Algorithm SHA256</code></pre>
+
+    <h2 id="space">空间占用</h2>
+    <table>
+      <tr><th>阶段</th><th>占用</th></tr>
+      <tr><td>APK 本身</td><td>约 330 MB</td></tr>
+      <tr><td>解压后的运行时</td><td>约 1.0 GB（Ubuntu + .NET SDK + Fantnel）</td></tr>
+      <tr><td>日志与缓存</td><td>通常 &lt; 10 MB</td></tr>
+    </table>
+
+    <h2 id="first">首次启动会做什么</h2>
+    <ul>
+      <li>校验 <code>.bootstrap-ok</code> 里的资源包版本，不一致就重新解压；</li>
+      <li>用当前可读的 <code>/proc/net/tcp</code> 冻结一份固定快照；</li>
+      <li>启动 proot 容器并执行 <code>bash /root/fantnel.sh</code>；</li>
+      <li>后台探测 <code>127.0.0.1:13521</code>，通了就自动切到控制台。</li>
+    </ul>
+  </article>
+</div>
+
+<footer>
+  <div class="foot-in">
+    <div class="foot-brand">
+      <img src="../assets/logo.svg" alt="" width="26" height="26" />
+      <span>Fantnel Box</span>
+    </div>
+    <p class="foot-note">
+      本项目以 <b>GPLv3</b> 发布；Fantnel 版权归涅槃科技，本仓库只提供运行外壳。
+      第三方组件的许可见 <code>NOTICE.md</code>。
+    </p>
+    <div class="foot-links">
+      <a href="../guide/index.html">文档</a>
+      <a href="index.html">下载</a>
+      <a href="../releases/index.html">更新记录</a>
+      <a class="repo-link" href="#" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

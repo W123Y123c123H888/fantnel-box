@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>文档 · Fantnel Box</title>
+<meta name="description" content="Fantnel Box 使用与构建文档：安装、终端、控制台、从源码构建、运行原理与常见问题。" />
+<meta name="theme-color" content="#05070D" />
+<script>try{var t=localStorage.getItem("fn-theme");if(t)document.documentElement.dataset.theme=t;else if(window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";}catch(e){}</script>
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="glow glow-a"></div><div class="glow glow-b"></div><div class="grid"></div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="../index.html">
+    <img src="../assets/logo.svg" alt="" width="30" height="30" />
+    <span>Fantnel <b>Box</b></span>
+  </a>
+  <nav class="links">
+    <a href="../index.html">简介</a>
+    <a href="index.html" class="active">文档</a>
+    <a href="../download/index.html">下载</a>
+    <a href="../releases/index.html">更新记录</a>
+  </nav>
+  <a class="btn btn-ghost repo-link" href="#" target="_blank" rel="noopener">源码</a>
+  <button class="theme-toggle" id="theme-toggle" aria-label="切换深色模式">
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+
+  <button class="burger" id="burger" aria-label="菜单"><span></span><span></span><span></span></button>
+</header>
+
+<div class="page-hero">
+  <div class="crumb"><a href="../index.html">首页</a> / 文档</div>
+  <h1>文档</h1>
+  <p class="sub">从装好到改代码。左边是目录，右边是正文；所有命令都可以直接复制。</p>
+</div>
+
+<div class="docs">
+  <nav class="docs-nav" id="toc">
+    <div class="g">使用</div>
+    <a href="#install">安装</a>
+    <a href="#first-run">首次启动</a>
+    <a href="#terminal">终端</a>
+    <a href="#console">控制台</a>
+    <a href="#settings">设置</a>
+    <div class="g">构建</div>
+    <a href="#start">从源码构建</a>
+    <a href="#bootstrap">资源包</a>
+    <div class="g">原理</div>
+    <a href="#inside">运行时结构</a>
+    <a href="#tcp">TCP 快照</a>
+    <div class="g">其它</div>
+    <a href="#faq">常见问题</a>
+  </nav>
+
+  <article class="prose">
+    <h2 id="install">安装</h2>
+    <p>APK 约 330 MB，需要 Android 7.0（API 24）以上、arm64 设备。安装时系统会提示「未知来源」，允许即可。</p>
+    <div class="tip">安装后占用约 1.4 GB（APK + 解压出的运行时），请至少预留 2 GB 空间。</div>
+
+    <h2 id="first-run">首次启动</h2>
+    <p>打开应用会先进入部署界面，把安装包里的 <code>bootstrap.dat</code> 解到应用私有目录，实测约 10 秒。</p>
+    <ul>
+      <li>期间保持前台，屏幕不会熄灭（应用已开 <code>KEEP_SCREEN_ON</code>）；</li>
+      <li>解压完成后自动执行 <code>bash /root/fantnel.sh</code>；</li>
+      <li>终端出现 <code>Now listening on</code>、页面端口探测成功后，控制台自动打开一次。</li>
+    </ul>
+
+    <h2 id="terminal">终端</h2>
+    <p>「终端」页签是一个真 bash，运行在 proot 用户态容器里，常用命令都能用：</p>
+    <pre class="code"><code>apt-get update                  <span class="c"># 容器内 root，走宿主网络</span>
+apt-get install -y curl
+ls -la /root/fantnel
+cat /proc/net/tcp               <span class="c"># 无 su 时看到的是固定快照</span>
+dotnet --version                <span class="c"># 10.0.100</span></code></pre>
+    <p>输入框回车即执行；输出逐行流式追加，支持上下拖动查看历史，日志按级别着色（错误红、警告黄、提示灰）。</p>
+
+    <h2 id="console">控制台</h2>
+    <p>Fantnel 启动后会在 <code>127.0.0.1:13521</code> 起一个 ASP.NET 服务。应用内嵌了 WebView 直接打开它：</p>
+    <ul>
+      <li>后台每 400 ms 探测一次端口，<b>连通后页签才点亮</b>；</li>
+      <li>点亮的同时自动切过去一次，之后可以自由在「终端 / 控制台」之间切换；</li>
+      <li>控制台模式会收起命令行输入，把卡片撑成更大的长方形；</li>
+      <li>Fantnel 若退出，页签重新变灰。</li>
+    </ul>
+
+    <h2 id="settings">设置</h2>
+    <p>右上角 <code>⋮</code> → 设置：</p>
+    <table>
+      <tr><th>项</th><th>说明</th></tr>
+      <tr><td>内存上限</td><td>256–2048 MB，默认 1024。改完重启 Fantnel 生效。</td></tr>
+      <tr><td>TCP 快照</td><td>无 root 时把容器内 <code>/proc/net/tcp</code> 指向固定文件。</td></tr>
+      <tr><td>自动运行</td><td>打开应用后是否自动执行 <code>fantnel.sh</code>。</td></tr>
+      <tr><td>重建运行环境</td><td>删掉已解压的 rootfs 重新解一次，用于环境损坏时自救。</td></tr>
+    </table>
+
+    <h2 id="start">从源码构建</h2>
+    <p>仓库里不含 330 MB 的资源包，先组装它，再构建 APK：</p>
+    <pre class="code"><code><span class="c"># 1) 组装运行时（Ubuntu + .NET + Fantnel + proot + tcpshim）</span>
+./tools/build-bootstrap.sh ~/Fantnel.linux.arm64.zip
+
+<span class="c"># 2) 构建</span>
+./gradlew assembleDebug</code></pre>
+    <p>没有 Gradle 也可以走纯命令行（手机上的 Termux/DSH 环境就够）：</p>
+    <pre class="code"><code>export JAVA=… JAVAC=… AAPT=… ZIPALIGN=…
+export APKSIGNER_JAR=… D8_JAR=…
+./tools/build-apk.sh</code></pre>
+
+    <h2 id="bootstrap">资源包</h2>
+    <p><code>bootstrap.dat</code> 是一个 gzip tar，结构如下：</p>
+    <pre class="code"><code>rootfs/            Ubuntu Base 24.04 + /opt/dotnet + /root/fantnel
+bin/proot          Termux 版 proot + libtalloc + libandroid-shmem
+libexec/proot/     proot 的 loader（PROOT_LOADER 指向它）</code></pre>
+    <p>改完 rootfs 内容要把 <code>Boot.VERSION</code> 加一，安装新版后首次启动才会自动重解压。</p>
+
+    <h2 id="inside">运行时结构</h2>
+    <table>
+      <tr><th>路径</th><th>用途</th></tr>
+      <tr><td><code>files/linux/rootfs</code></td><td>Ubuntu 根文件系统</td></tr>
+      <tr><td><code>files/linux/bin/proot</code></td><td>proot 可执行文件及依赖库</td></tr>
+      <tr><td><code>files/linux/stub/proc_net_tcp</code></td><td>固定 TCP 快照</td></tr>
+      <tr><td><code>files/linux/logs/app.log</code></td><td>关键日志（生命周期 + 关键输出）</td></tr>
+      <tr><td><code>files/linux/.bootstrap-ok</code></td><td>资源包版本标记</td></tr>
+    </table>
+
+    <h2 id="tcp">TCP 快照</h2>
+    <p>普通应用读 <code>/proc/net/tcp</code> 会被 SELinux 拒绝。无宿主 su 时，应用用 <code>LD_PRELOAD</code>
+      加载 <code>/opt/tcpshim.so</code>，把 <code>open/openat/fopen/stat/access</code> 对
+      <code>/proc/net/tcp</code> 的调用重定向到快照文件。</p>
+    <div class="warn-box">快照是静态的：容器里新建立的连接不会出现。要实时数据，设备需已 root 并以 root 身份运行。</div>
+
+    <h2 id="faq">常见问题</h2>
+    <h3>首次启动提示「引导文件不完整」</h3>
+    <p>说明 APK 里没有 <code>assets/bootstrap.dat</code>——用仓库自带脚本组装后再打包。</p>
+    <h3>控制台页签一直是灰的</h3>
+    <p>端口 13521 还没起来。看终端里 Fantnel 是否报错；启动失败通常是端口被占或运行时损坏，可「重建运行环境」。</p>
+    <h3>被系统杀后台 / 打不开</h3>
+    <p>MIUI 等系统的「连续使用强制休息」「屏幕时间」会挂起应用，需要在系统设置里放行本应用。</p>
+  </article>
+</div>
+
+<footer>
+  <div class="foot-in">
+    <div class="foot-brand">
+      <img src="../assets/logo.svg" alt="" width="26" height="26" />
+      <span>Fantnel Box</span>
+    </div>
+    <p class="foot-note">
+      本项目以 <b>GPLv3</b> 发布；Fantnel 版权归涅槃科技，本仓库只提供运行外壳。
+      第三方组件的许可见 <code>NOTICE.md</code>。
+    </p>
+    <div class="foot-links">
+      <a href="index.html">文档</a>
+      <a href="../download/index.html">下载</a>
+      <a href="../releases/index.html">更新记录</a>
+      <a class="repo-link" href="#" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/app.js"></script>
+</body>
+</html>

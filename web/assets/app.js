@@ -122,3 +122,40 @@ document.querySelectorAll(".tabbar").forEach((bar) => {
     );
   });
 });
+
+// ---------- 文档页目录高亮 ----------
+const toc = document.getElementById("toc");
+if (toc) {
+  const links = [...toc.querySelectorAll('a[href^="#"]')];
+  const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+  const secs = [...document.querySelectorAll(".prose h2[id]")];
+  const spy = () => {
+    let cur = secs[0];
+    for (const s of secs) {
+      if (s.getBoundingClientRect().top < 140) cur = s;
+    }
+    links.forEach((a) => a.classList.remove("active"));
+    const a = cur && byId.get(cur.id);
+    if (a) a.classList.add("active");
+  };
+  if (secs.length) {
+    document.addEventListener("scroll", spy, { passive: true });
+    spy();
+  }
+}
+
+// ---------- 深浅色切换 ----------
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("theme-toggle");
+  const stored = (() => { try { return localStorage.getItem("fn-theme"); } catch (e) { return null; } })();
+  if (stored === "dark" || stored === "light") root.dataset.theme = stored;
+  else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    root.dataset.theme = "dark";
+  }
+  btn?.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("fn-theme", next); } catch (e) {}
+  });
+})();
