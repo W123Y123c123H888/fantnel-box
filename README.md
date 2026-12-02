@@ -53,6 +53,7 @@ APK (≈330 MB)
 │  ├─ mktar.mjs                     目录 → ustar tar.gz（保留 symlink/权限）
 │  ├─ genicon.mjs                   生成 192×192 启动图标
 │  └─ tcpshim.c                     /proc/net/tcp 劫持的 LD_PRELOAD 库
+├─ web/                        静态官网（GitHub Pages 用，无构建）
 ├─ docs/
 │  ├─ ARCHITECTURE.md               设计取舍与踩过的坑
 │  └─ BUILD.md                      构建 / 资源包 / 签名
@@ -92,6 +93,17 @@ JAVA=... JAVAC=... AAPT=... ZIPALIGN=... APKSIGNER_JAR=... D8_JAR=... ./tools/bu
    避免 Fantnel 还没起来就加载一个空页面。
 
 更多细节见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+
+## 官网
+
+`web/` 是一个零依赖静态站，本地预览：
+
+```bash
+node tools/serve.mjs web 4173   # http://127.0.0.1:4173
+```
+
+部署前把 `web/assets/app.js` 顶部的 `REPO_URL` 改成你的仓库地址；
+推到 `main` 后 `.github/workflows/pages.yml` 会自动发布到 GitHub Pages（Settings → Pages → Source 选 GitHub Actions）。
 
 ## 已知限制
 

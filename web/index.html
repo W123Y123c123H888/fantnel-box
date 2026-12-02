@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Fantnel Box — 把 Linux 装进一个 APK</title>
+<meta name="description" content="Fantnel Box：把 Ubuntu 24.04 + .NET 10 SDK + Fantnel 打包进一个 Android APK，免 root 运行，内置终端与 Web 控制台。" />
+<meta name="theme-color" content="#05070D" />
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="grid"></div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">
+    <img src="assets/logo.svg" alt="" width="30" height="30" />
+    <span>Fantnel <b>Box</b></span>
+  </a>
+  <nav class="links">
+    <a href="#features">功能</a>
+    <a href="#pipeline">架构</a>
+    <a href="#design">要点</a>
+    <a href="#start">上手</a>
+    <a href="#faq">限制</a>
+  </nav>
+  <a class="btn btn-ghost repo-link" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    <span>源码</span>
+  </a>
+  <button class="burger" id="burger" aria-label="菜单">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<main id="top">
+
+  <!-- ───────────────────────── hero ───────────────────────── -->
+  <section class="hero">
+    <div class="badge reveal"><i></i>v1.1.1 · GPLv3 · Android 7.0+</div>
+    <h1 class="reveal">把 Linux 装进<em>一个 APK</em></h1>
+    <p class="lead reveal">
+      Ubuntu 24.04 + .NET SDK 10 + Fantnel，整套运行时塞进安装包。
+      打开应用即是终端，无需 root，端口起来后自动切到内嵌控制台。
+    </p>
+    <div class="cta reveal">
+      <a class="btn btn-primary" href="#download">获取 APK<span class="btn-sub">330 MB</span></a>
+      <a class="btn btn-ghost" href="#start">构建自己的版本</a>
+    </div>
+    <ul class="stats reveal">
+      <li><b>330</b><span>MB 安装包</span></li>
+      <li><b>10s</b><span>首次解压</span></li>
+      <li><b>0</b><span>第三方依赖</span></li>
+      <li><b>1 GB</b><span>可控内存上限</span></li>
+    </ul>
+
+    <div class="term reveal" id="term">
+      <div class="term-head">
+        <i class="dot r"></i><i class="dot y"></i><i class="dot g"></i>
+        <span class="term-title">root@fantnel: ~</span>
+        <span class="term-tag">proot</span>
+      </div>
+      <pre class="term-body"><code id="term-code"></code><span class="caret" id="caret">▍</span></pre>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── features ───────────────────────── -->
+  <section id="features" class="section">
+    <div class="sec-head reveal">
+      <span class="kicker">FEATURES</span>
+      <h2>一个应用，一整套环境</h2>
+      <p>不是壳，不是远程桌面——运行时真的跑在你手机上。</p>
+    </div>
+    <div class="cards">
+      <article class="card reveal">
+        <div class="ico">⌘</div>
+        <h3>内嵌终端</h3>
+        <p>真 bash、coreutils、apt。输出逐行流式渲染，等宽字体、日志着色、手势滚动，命令回车即执行。</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico">◫</div>
+        <h3>内嵌控制台</h3>
+        <p>WebView 直接打开 <code>127.0.0.1:13521</code>。只有探测到端口真正监听后才点亮，起来后自动切过去。</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico">◆</div>
+        <h3>.NET SDK 10</h3>
+        <p>预装 <code>/opt/dotnet</code>，<code>dotnet --version</code> 即 10.0.100（linux-arm64），可直接 <code>dotnet build</code>。</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico">⛓</div>
+        <h3>免 root</h3>
+        <p>基于 proot 的用户态容器（Termux 构建），全程在应用私有目录里 ptrace 自己，不需要 su。</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico">▤</div>
+        <h3>内存硬上限</h3>
+        <p><code>DOTNET_GCHeapHardLimit</code> 卡 1 GB 堆，应用侧每 1.5 秒采样所有子进程 RSS，越界即终止。</p>
+      </article>
+      <article class="card reveal">
+        <div class="ico">⇄</div>
+        <h3>TCP 快照</h3>
+        <p>无 su 时普通应用读不到 <code>/proc/net/tcp</code>；用 <code>LD_PRELOAD</code> 把它指向固定快照文件。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── pipeline ───────────────────────── -->
+  <section id="pipeline" class="section">
+    <div class="sec-head reveal">
+      <span class="kicker">PIPELINE</span>
+      <h2>它是怎么跑起来的</h2>
+      <p>从 APK 里的一段字节，到 13521 端口上的一个 ASP.NET 进程。</p>
+    </div>
+
+    <div class="pipe reveal">
+      <div class="node">
+        <span class="n-tag">APK</span>
+        <b>assets/bootstrap.dat</b>
+        <small>gzip tar · 330 MB</small>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="node">
+        <span class="n-tag">首次启动</span>
+        <b>TarGz 解包</b>
+        <small>纯 Java · 约 10 秒</small>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="node">
+        <span class="n-tag">用户态容器</span>
+        <b>proot -0 -r rootfs</b>
+        <small>无需 root</small>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="node">
+        <span class="n-tag">运行时</span>
+        <b>bash → fantnel.sh → dotnet</b>
+        <small>Ubuntu 24.04 · .NET 10</small>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="node accent">
+        <span class="n-tag">服务</span>
+        <b>Fantnel :13521</b>
+        <small>内嵌 WebView 控制台</small>
+      </div>
+    </div>
+
+    <pre class="code reveal"><code><span class="c"># 应用里实际执行的那条命令（简化）</span>
+proot -0 -r rootfs \
+  -b /dev -b /proc -b /sys \
+  -b &lt;snapshot&gt;:/root/.fantnel_tcp_snapshot \
+  -w /root \
+  /usr/bin/env -i PATH=... TZ=Asia/Shanghai \
+      DOTNET_GCHeapHardLimit=0x40000000 \
+      LD_PRELOAD=/opt/tcpshim.so \
+  /bin/bash -lc 'cd /root &amp;&amp; exec bash ./fantnel.sh'</code></pre>
+  </section>
+
+  <!-- ───────────────────────── design notes ───────────────────────── -->
+  <section id="design" class="section">
+    <div class="sec-head reveal">
+      <span class="kicker">DESIGN NOTES</span>
+      <h2>四个绕不过去的坑</h2>
+      <p>每条都是踩完之后写进架构里的。</p>
+    </div>
+    <div class="notes">
+      <div class="note reveal">
+        <span class="num">01</span>
+        <h3>targetSdk 必须 ≤ 28</h3>
+        <p>Android 10 起，<code>targetSdk ≥ 29</code> 的应用被禁止从私有数据目录 exec 二进制，而 proot 正好在 <code>files/linux/bin</code>。Termux 也是这么锁的。</p>
+      </div>
+      <div class="note reveal">
+        <span class="num">02</span>
+        <h3>proot 要用 Termux 构建</h3>
+        <p>proot-me 静态版初始化时会 <code>ioctl(TIOCGWINSZ)</code> 自己的临时文件，SELinux 不放行，直接秒退；Termux 版本配 <code>PROOT_LOADER</code> 才能跑。</p>
+      </div>
+      <div class="note reveal">
+        <span class="num">03</span>
+        <h3><code>/proc</code> 里的单文件没法 bind</h3>
+        <p>用 <code>-b</code> 覆盖 <code>/proc/net/tcp</code> 会被 <code>-b /proc</code> 短路；把 <code>/proc</code> 做成符号链接又会让 CoreCLR 因 <code>st_dev</code> 不一致起不来。最终改用 <code>LD_PRELOAD</code> 劫持打开调用。</p>
+      </div>
+      <div class="note reveal">
+        <span class="num">04</span>
+        <h3>内存不能用 ulimit</h3>
+        <p>因为 .NET 会预留大段虚拟地址空间，<code>ulimit -v</code> 会让它直接起不来。改成 GC 堆硬上限 + RSS 采样兜底。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── quick start ───────────────────────── -->
+  <section id="start" class="section">
+    <div class="sec-head reveal">
+      <span class="kicker">QUICK START</span>
+      <h2>自己构建</h2>
+      <p>资源包不在仓库里（330 MB），用脚本一键组装。</p>
+    </div>
+
+    <div class="tabs reveal">
+      <div class="tabbar" role="tablist">
+        <button class="tab active" data-tab="a">Gradle</button>
+        <button class="tab" data-tab="b">资源包</button>
+        <button class="tab" data-tab="c">无 Gradle</button>
+      </div>
+
+      <div class="pane active" data-pane="a">
+        <pre class="code"><code><span class="c"># 1) 生成运行时资源包（一次性，约 330 MB）</span>
+./tools/build-bootstrap.sh ~/Fantnel.linux.arm64.zip
+
+<span class="c"># 2) 构建 APK</span>
+./gradlew assembleDebug
+<span class="c"># 产物：app/build/outputs/apk/debug/app-debug.apk</span></code></pre>
+      </div>
+
+      <div class="pane" data-pane="b">
+        <pre class="code"><code><span class="c"># 组装脚本做的事</span>
+Ubuntu Base 24.04 (arm64)   ─┐
+.NET SDK 10 (linux-arm64)   ─┤  → rootfs/
+Fantnel (Linux arm64)       ─┘
+Termux proot + loader        → bin/ libexec/
+tcpshim.so（容器内 gcc 编译） → rootfs/opt/
+                ↓
+        tools/mktar.mjs → app/src/main/assets/bootstrap.dat</code></pre>
+      </div>
+
+      <div class="pane" data-pane="c">
+        <pre class="code"><code><span class="c"># 手机 / 只有 build-tools 的机器</span>
+export JAVA=... JAVAC=... AAPT=... ZIPALIGN=...
+export APKSIGNER_JAR=... D8_JAR=...
+./tools/build-apk.sh</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── faq ───────────────────────── -->
+  <section id="faq" class="section">
+    <div class="sec-head reveal">
+      <span class="kicker">LIMITS &amp; FAQ</span>
+      <h2>先说清楚限制</h2>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>为什么要 330 MB？</summary>
+        <p>里面是完整的 Ubuntu 根文件系统（约 100 MB）+ .NET SDK 10（约 650 MB 解压后）+ Fantnel 本体。安装后占用约 1.4 GB，建议预留 2 GB 空间。</p>
+      </details>
+      <details>
+        <summary>为什么第一次打开要等一会儿？</summary>
+        <p>要把 1 GB 左右的运行时从 APK 解到应用私有目录，实测约 10 秒。期间保持前台即可，解压完成会自动启动服务。</p>
+      </details>
+      <details>
+        <summary>控制台一直是灰的？</summary>
+        <p>说明 13521 端口还没起来。应用每 400 ms 探一次，连通后页签自动点亮并切换过去；如果 Fantnel 启动失败，终端里会有报错行。</p>
+      </details>
+      <details>
+        <summary>为什么容器里的 <code>/proc/net/tcp</code> 不更新？</summary>
+        <p>无 root 时它指向一份固定快照（这是「固定文件」语义本身决定的）。想看实时数据需要设备已 root，并以 root 身份运行。</p>
+      </details>
+      <details>
+        <summary>会不会被系统杀后台？</summary>
+        <p>本应用没有常驻前台服务。MIUI 等系统的「连续使用强制休息 / 屏幕时间」也会挂起应用，需要在系统设置里放行。</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── download ───────────────────────── -->
+  <section id="download" class="section download">
+    <div class="dl-card reveal">
+      <div>
+        <span class="kicker">DOWNLOAD</span>
+        <h2>Fantnel Box 1.1.1</h2>
+        <p>Android 7.0+ · arm64 · 签名 APK · GPLv3</p>
+      </div>
+      <div class="dl-actions">
+        <a class="btn btn-primary repo-release" href="#" target="_blank" rel="noopener">从 Releases 下载<span class="btn-sub">约 330 MB</span></a>
+        <a class="btn btn-ghost repo-link" href="#" target="_blank" rel="noopener">查看源码</a>
+      </div>
+    </div>
+    <p class="fine">安装需要允许「未知来源」。首次启动会解压运行时，请在 Wi-Fi 与充电状态下进行。</p>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <div class="foot-brand">
+      <img src="assets/logo.svg" alt="" width="26" height="26" />
+      <span>Fantnel Box</span>
+    </div>
+    <p class="foot-note">
+      本项目以 <b>GPLv3</b> 发布；Fantnel 版权归涅槃科技，本仓库只提供运行外壳。
+      第三方组件的许可见 <code>NOTICE.md</code>。
+    </p>
+    <div class="foot-links">
+      <a href="#features">功能</a>
+      <a href="#start">构建</a>
+      <a class="repo-link" href="#" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
