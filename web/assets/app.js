@@ -3,7 +3,7 @@
    部署前把 REPO_URL 改成你的仓库地址即可
    =========================================================== */
 
-const REPO_URL = "https://github.com/your-name/Fantnel_box";
+const REPO_URL = "https://github.com/W123Y123c123H888/fantnel-box";
 const RELEASE_URL = REPO_URL + "/releases";
 
 // ---------- 外链 ----------
