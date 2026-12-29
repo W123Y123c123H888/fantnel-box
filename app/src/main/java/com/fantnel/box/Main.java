@@ -67,7 +67,15 @@ public class Main extends Activity {
     private int watchGen;
     private boolean consoleOn;
     private boolean autoConsoleDone;
-    private static final String WEB_URL = "http://127.0.0.1:13521/";
+    private static final int WEB_PORT = 13521;
+    /** 实际连通的 loopback 地址：新 FantNEL2 只绑了 ::1，旧版曾绑 127.0.0.1 */
+    private volatile String activeHost = "127.0.0.1";
+
+    private String webUrl() {
+        String h = activeHost;
+        if (h.contains(":")) h = "[" + h + "]";
+        return "http://" + h + ":" + WEB_PORT + "/";
+    }
     private EditText input;
     private TextView statusText;
     private TextView memValue;
@@ -313,7 +321,9 @@ public class Main extends Activity {
         });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
-                if (url != null && url.startsWith("http://127.0.0.1:13521")) return false;
+                if (url != null && (url.contains("127.0.0.1:" + WEB_PORT)
+                        || url.contains("[::1]:" + WEB_PORT)
+                        || url.contains("localhost:" + WEB_PORT))) return false;
                 openExternal(url);
                 return true;
             }
@@ -368,7 +378,7 @@ public class Main extends Activity {
         styleTabs();
         if (reload || web.getUrl() == null) {
             webBar.setRatioNow(0.05f);
-            web.loadUrl(WEB_URL);
+            web.loadUrl(webUrl());
         }
     }
 
@@ -412,10 +422,11 @@ public class Main extends Activity {
     }
 
     /** 同时试 IPv4 和 IPv6 的 loopback（.NET HttpListener 在 localhost 前缀下可能只绑了 ::1）。 */
-    private static boolean probePort() {
+    private boolean probePort() {
         for (String host : new String[]{"127.0.0.1", "::1"}) {
             try (Socket s = new Socket()) {
-                s.connect(new InetSocketAddress(host, 13521), 250);
+                s.connect(new InetSocketAddress(host, WEB_PORT), 250);
+                activeHost = host;
                 return true;
             } catch (Throwable ignored) {}
         }
@@ -817,7 +828,7 @@ public class Main extends Activity {
 
     private void openWeb() {
         if (!running) { toast("请先启动 Fantnel"); return; }
-        openExternal(WEB_URL);
+        openExternal(webUrl());
     }
 
     private void openExternal(String url) {
@@ -981,14 +992,14 @@ public class Main extends Activity {
     }
 
     private void showAbout() {
-        String msg = "Fantnel Box 1.1.4\n\n"
+        String msg = "Fantnel Box 1.1.5\n\n"
                 + "运行环境：Ubuntu 24.04 (arm64) + proot\n"
                 + ".NET SDK：10.0.100\n"
                 + "内存上限：" + memLimit + " MB\n"
                 + "/proc/net/tcp：" + (tcpStub ? "固定快照" : "直通") + "\n\n"
                 + "根目录：" + env.rootfs.getAbsolutePath() + "\n"
                 + "快照：" + env.stub.getAbsolutePath() + "\n"
-                + "Web：http://127.0.0.1:13521";
+                + "Web：" + webUrl();
         new AlertDialog.Builder(this)
                 .setTitle("关于")
                 .setMessage(msg)
