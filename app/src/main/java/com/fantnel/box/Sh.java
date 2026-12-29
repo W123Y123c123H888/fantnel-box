@@ -100,7 +100,7 @@ public final class Sh {
         if (pid > 0) {
             try { Os.kill((int) pid, OsConstants.SIGKILL); } catch (Throwable ignored) {}
         }
-        Kill.byCmdline("Fantnel.dll");
+        Kill.byCmdline("FantNEL2.Desktop.dll");
         Kill.byCmdline("/opt/dotnet/dotnet");
         Kill.byCmdline("proot");
     }

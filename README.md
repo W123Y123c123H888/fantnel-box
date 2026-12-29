@@ -7,7 +7,7 @@ Java 写的深色终端风界面，内部用 [`proot`](https://github.com/termux
 > 纯 Java（无 Kotlin / 无 AndroidX），零第三方依赖，一个 APK 自带整套运行时。
 
 ```
-APK (≈330 MB)
+APK (≈332 MB)
 └─ assets/bootstrap.dat       gzip tar：Ubuntu 根文件系统 + .NET SDK + Fantnel + proot + tcpshim.so
         │ 首次启动解压到 /data/data/com.fantnel.box/files/linux/（约 10 秒）
         ▼
@@ -63,7 +63,7 @@ APK (≈330 MB)
 ## 快速开始
 
 ```bash
-# 1) 生成资源包（约 330 MB，需要一次联网下载 Ubuntu/.NET）
+# 1) 生成资源包（约 332 MB，需要一次联网下载 Ubuntu/.NET）
 ./tools/build-bootstrap.sh /path/to/Fantnel.linux.arm64.zip
 
 # 2) 构建
@@ -107,7 +107,7 @@ node tools/serve.mjs web 4173   # http://127.0.0.1:4173
 
 ## 已知限制
 
-- APK ≈ 330 MB，安装后占用 ≈ 1.4 GB（APK + 解压后的 rootfs），请预留 ≥ 2 GB。
+- APK ≈ 332 MB，安装后占用 ≈ 1.4 GB（APK + 解压后的 rootfs），请预留 ≥ 2 GB。
 - 容器内的 `/proc/net/tcp` 是**静态快照**：新连接不会实时反映，这是「固定文件」语义本身决定的。
 - 设备若开着「连续使用强制休息 / 屏幕时间」之类限制，MIUI 会挂起本应用，需要放行。
 - `su` 探测是 `su -c id`（2.5s 超时），未授权就按无 root 处理。

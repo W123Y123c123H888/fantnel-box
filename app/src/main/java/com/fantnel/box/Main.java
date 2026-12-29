@@ -766,8 +766,8 @@ public class Main extends Activity {
         if (fantnel == null && !running) return;
         status("停止中", Ui.AMBER);
         if (root) {
-            Su.rootExec("pkill -9 -f Fantnel.dll; pkill -9 -f 'proot'");
-            Kill.byCmdline("Fantnel.dll");
+            Su.rootExec("pkill -9 -f FantNEL2.Desktop.dll; pkill -9 -f 'proot'");
+            Kill.byCmdline("FantNEL2.Desktop.dll");
         } else {
             sh.stop(fantnel);
         }
@@ -974,7 +974,7 @@ public class Main extends Activity {
     }
 
     private void showAbout() {
-        String msg = "Fantnel Box 1.0.0\n\n"
+        String msg = "Fantnel Box 1.1.2\n\n"
                 + "运行环境：Ubuntu 24.04 (arm64) + proot\n"
                 + ".NET SDK：10.0.100\n"
                 + "内存上限：" + memLimit + " MB\n"
