@@ -64,6 +64,7 @@ public class Main extends Activity {
     private View chipsRow, inputRow;
     private volatile boolean portOpen;
     private Thread portWatcher;
+    private int watchGen;
     private boolean consoleOn;
     private boolean autoConsoleDone;
     private static final String WEB_URL = "http://127.0.0.1:13521/";
@@ -351,6 +352,7 @@ public class Main extends Activity {
             toast("Fantnel 还没运行，先在终端里启动");
             return;
         }
+        if (!portOpen && probePort()) portOpen = true;
         if (!portOpen) {
             toast("Fantnel 还在启动，端口 13521 开放后会自动打开控制台");
             return;
@@ -385,10 +387,12 @@ public class Main extends Activity {
         stopPortWatch();
         portOpen = false;
         ui.post(this::styleTabs);
+        final int gen = ++watchGen;
         portWatcher = new Thread(() -> {
             for (int i = 0; i < 300; i++) {
-                if (!running) return;
+                if (gen != watchGen || !running) return;
                 if (probePort()) {
+                    if (gen != watchGen || !running) return;
                     portOpen = true;
                     ui.post(this::onPortOpen);
                     return;
@@ -401,18 +405,21 @@ public class Main extends Activity {
     }
 
     private void stopPortWatch() {
+        watchGen++;
         Thread t = portWatcher;
         portWatcher = null;
         if (t != null) t.interrupt();
     }
 
+    /** 同时试 IPv4 和 IPv6 的 loopback（.NET HttpListener 在 localhost 前缀下可能只绑了 ::1）。 */
     private static boolean probePort() {
-        try (Socket s = new Socket()) {
-            s.connect(new InetSocketAddress("127.0.0.1", 13521), 250);
-            return true;
-        } catch (Throwable t) {
-            return false;
+        for (String host : new String[]{"127.0.0.1", "::1"}) {
+            try (Socket s = new Socket()) {
+                s.connect(new InetSocketAddress(host, 13521), 250);
+                return true;
+            } catch (Throwable ignored) {}
         }
+        return false;
     }
 
     private void onPortOpen() {
@@ -670,8 +677,8 @@ public class Main extends Activity {
         status("启动中", Ui.AMBER);
         autoConsoleDone = false;
         portOpen = false;
-        startPortWatch();
         setRunning(true);
+        startPortWatch();
 
         Sh.Sink sink = new Sh.Sink() {
             @Override public void onLine(String line) {
@@ -974,7 +981,7 @@ public class Main extends Activity {
     }
 
     private void showAbout() {
-        String msg = "Fantnel Box 1.1.3\n\n"
+        String msg = "Fantnel Box 1.1.4\n\n"
                 + "运行环境：Ubuntu 24.04 (arm64) + proot\n"
                 + ".NET SDK：10.0.100\n"
                 + "内存上限：" + memLimit + " MB\n"

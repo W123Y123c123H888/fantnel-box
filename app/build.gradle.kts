@@ -13,8 +13,8 @@ android {
         // Android 10 起，targetSdk ≥ 29 的应用被禁止从私有数据目录 exec 二进制，
         // 而 proot 正是从 files/linux/bin/proot 启动的（Termux 同样把 targetSdk 钉在 28）。
         targetSdk = 28
-        versionCode = 5
-        versionName = "1.1.3"
+        versionCode = 6
+        versionName = "1.1.4"
     }
 
     buildTypes {
