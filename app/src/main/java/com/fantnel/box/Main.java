@@ -26,8 +26,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
-import java.net.InetSocketAddress;
-import java.net.Socket;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -68,14 +68,8 @@ public class Main extends Activity {
     private boolean consoleOn;
     private boolean autoConsoleDone;
     private static final int WEB_PORT = 13521;
-    /** 实际连通的 loopback 地址：新 FantNEL2 只绑了 ::1，旧版曾绑 127.0.0.1 */
-    private volatile String activeHost = "127.0.0.1";
-
-    private String webUrl() {
-        String h = activeHost;
-        if (h.contains(":")) h = "[" + h + "]";
-        return "http://" + h + ":" + WEB_PORT + "/";
-    }
+    /** 探测与访问统一使用这个地址：localhost 覆盖 IPv4/IPv6 loopback */
+    private static final String WEB_URL = "http://localhost:13521/index.html#/";
     private EditText input;
     private TextView statusText;
     private TextView memValue;
@@ -321,9 +315,9 @@ public class Main extends Activity {
         });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
-                if (url != null && (url.contains("127.0.0.1:" + WEB_PORT)
-                        || url.contains("[::1]:" + WEB_PORT)
-                        || url.contains("localhost:" + WEB_PORT))) return false;
+                if (url != null && (url.contains("localhost:" + WEB_PORT)
+                        || url.contains("127.0.0.1:" + WEB_PORT)
+                        || url.contains("[::1]:" + WEB_PORT))) return false;
                 openExternal(url);
                 return true;
             }
@@ -362,9 +356,14 @@ public class Main extends Activity {
             toast("Fantnel 还没运行，先在终端里启动");
             return;
         }
-        if (!portOpen && probePort()) portOpen = true;
         if (!portOpen) {
             toast("Fantnel 还在启动，端口 13521 开放后会自动打开控制台");
+            new Thread(() -> {
+                if (probePort()) {
+                    portOpen = true;
+                    ui.post(() -> showConsole(true));
+                }
+            }, "probe-now").start();
             return;
         }
         if (web == null || webWrap == null) return;
@@ -378,7 +377,7 @@ public class Main extends Activity {
         styleTabs();
         if (reload || web.getUrl() == null) {
             webBar.setRatioNow(0.05f);
-            web.loadUrl(webUrl());
+            web.loadUrl(WEB_URL);
         }
     }
 
@@ -421,16 +420,22 @@ public class Main extends Activity {
         if (t != null) t.interrupt();
     }
 
-    /** 同时试 IPv4 和 IPv6 的 loopback（.NET HttpListener 在 localhost 前缀下可能只绑了 ::1）。 */
-    private boolean probePort() {
-        for (String host : new String[]{"127.0.0.1", "::1"}) {
-            try (Socket s = new Socket()) {
-                s.connect(new InetSocketAddress(host, WEB_PORT), 250);
-                activeHost = host;
-                return true;
-            } catch (Throwable ignored) {}
+    /** 直接请求控制台地址探测（localhost 由系统解析到可用的 loopback）。 */
+    private static boolean probePort() {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(WEB_URL).openConnection();
+            c.setConnectTimeout(300);
+            c.setReadTimeout(600);
+            c.setInstanceFollowRedirects(false);
+            c.setRequestMethod("GET");
+            int code = c.getResponseCode();
+            return code > 0 && code < 500;
+        } catch (Throwable ignored) {
+            return false;
+        } finally {
+            if (c != null) c.disconnect();
         }
-        return false;
     }
 
     private void onPortOpen() {
@@ -828,7 +833,7 @@ public class Main extends Activity {
 
     private void openWeb() {
         if (!running) { toast("请先启动 Fantnel"); return; }
-        openExternal(webUrl());
+        openExternal(WEB_URL);
     }
 
     private void openExternal(String url) {
@@ -992,14 +997,14 @@ public class Main extends Activity {
     }
 
     private void showAbout() {
-        String msg = "Fantnel Box 1.1.5\n\n"
+        String msg = "Fantnel Box 1.1.6\n\n"
                 + "运行环境：Ubuntu 24.04 (arm64) + proot\n"
                 + ".NET SDK：10.0.100\n"
                 + "内存上限：" + memLimit + " MB\n"
                 + "/proc/net/tcp：" + (tcpStub ? "固定快照" : "直通") + "\n\n"
                 + "根目录：" + env.rootfs.getAbsolutePath() + "\n"
                 + "快照：" + env.stub.getAbsolutePath() + "\n"
-                + "Web：" + webUrl();
+                + "Web：" + WEB_URL;
         new AlertDialog.Builder(this)
                 .setTitle("关于")
                 .setMessage(msg)
