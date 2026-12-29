@@ -26,7 +26,14 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.net.URL;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -438,6 +445,81 @@ public class Main extends Activity {
         }
     }
 
+
+    // ---- 本地中继：FantNEL2 只监听 [::1]:13521，而 Android 的 localhost 只解析到 127.0.0.1 ----
+    // 在 127.0.0.1:13521 监听并把连接转发到 [::1]:13521，这样 http://localhost:13521/ 才能真正访问。
+    private ServerSocket relayServer;
+    private final List<Socket> relayClients = java.util.Collections.synchronizedList(new ArrayList<Socket>());
+
+    private void startLoopbackRelay() {
+        stopLoopbackRelay();
+        Thread t = new Thread(() -> {
+            try {
+                ServerSocket ss = new ServerSocket();
+                ss.setReuseAddress(true);
+                ss.bind(new InetSocketAddress("127.0.0.1", WEB_PORT));
+                synchronized (this) { relayServer = ss; }
+                while (!ss.isClosed()) {
+                    final Socket c = ss.accept();
+                    relayClients.add(c);
+                    Thread w = new Thread(() -> relayPipe(c), "relay-conn");
+                    w.setDaemon(true);
+                    w.start();
+                }
+            } catch (Throwable ignored) {
+                // 端口已被占用（例如服务本身监听在 IPv4）则无需中继
+            }
+        }, "loopback-relay");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void stopLoopbackRelay() {
+        synchronized (this) {
+            if (relayServer != null) {
+                try { relayServer.close(); } catch (IOException ignored) {}
+                relayServer = null;
+            }
+        }
+        synchronized (relayClients) {
+            for (Socket s : relayClients) {
+                try { s.close(); } catch (IOException ignored) {}
+            }
+            relayClients.clear();
+        }
+    }
+
+    private void relayPipe(final Socket client) {
+        Socket backend = null;
+        try {
+            backend = new Socket();
+            backend.connect(new InetSocketAddress(
+                    InetAddress.getByAddress(new byte[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}),
+                    WEB_PORT), 1500);
+            final Socket b = backend;
+            Thread pump = new Thread(() -> copyStream(client, b), "relay-c2s");
+            pump.setDaemon(true);
+            pump.start();
+            copyStream(b, client);
+        } catch (Throwable ignored) {
+        } finally {
+            try { if (backend != null) backend.close(); } catch (IOException ignored) {}
+            try { client.close(); } catch (IOException ignored) {}
+            relayClients.remove(client);
+        }
+    }
+
+    private static void copyStream(Socket from, Socket to) {
+        try {
+            byte[] buf = new byte[8192];
+            InputStream in = from.getInputStream();
+            OutputStream out = to.getOutputStream();
+            int n;
+            while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); out.flush(); }
+            try { to.shutdownOutput(); } catch (IOException ignored) {}
+        } catch (Throwable ignored) {}
+    }
+
     private void onPortOpen() {
         styleTabs();
         append("# 端口 13521 已开放，控制台可用");
@@ -695,6 +777,7 @@ public class Main extends Activity {
         portOpen = false;
         setRunning(true);
         startPortWatch();
+        startLoopbackRelay();
 
         Sh.Sink sink = new Sh.Sink() {
             @Override public void onLine(String line) {
@@ -704,6 +787,7 @@ public class Main extends Activity {
                 ui.post(() -> {
                     portOpen = false;
                     stopPortWatch();
+                    stopLoopbackRelay();
                     styleTabs();
                     setRunning(false);
                     append("");
@@ -784,6 +868,7 @@ public class Main extends Activity {
 
     private void stopFantnel() {
         stopPortWatch();
+        stopLoopbackRelay();
         portOpen = false;
         showTerminal();
         if (fantnel == null && !running) return;
@@ -997,7 +1082,7 @@ public class Main extends Activity {
     }
 
     private void showAbout() {
-        String msg = "Fantnel Box 1.1.6\n\n"
+        String msg = "Fantnel Box 1.1.7\n\n"
                 + "运行环境：Ubuntu 24.04 (arm64) + proot\n"
                 + ".NET SDK：10.0.100\n"
                 + "内存上限：" + memLimit + " MB\n"
