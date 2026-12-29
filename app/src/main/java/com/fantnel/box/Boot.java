@@ -21,7 +21,7 @@ import java.io.InputStream;
 /** 首次启动时把 assets/bootstrap.tar.gz 展开成完整的 Linux 运行环境。 */
 public final class Boot {
 
-    public static final int VERSION = 3;   // 资源包版本：升级后强制重新解压
+    public static final int VERSION = 4;   // 资源包版本：升级后强制重新解压
     public static final String ASSET = "bootstrap.dat";   // gzip 压缩的 tar（避免 aapt 对 .gz 的特殊处理）
     public static final String HEADER =
             "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n";

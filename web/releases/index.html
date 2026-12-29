@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="Fantnel Box" />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:title" content="更新记录 · Fantnel Box" />
-<meta property="og:description" content="1.1.2 / 1.1.1 / 1.1.0 / 1.0.0 的改动时间线。" />
+<meta property="og:description" content="1.1.3 / 1.1.2 / 1.1.1 / 1.1.0 / 1.0.0 的改动时间线。" />
 <meta property="og:url" content="https://w123y123c123h888.github.io/fantnel-box-web/releases/" />
 <meta property="og:image" content="https://w123y123c123h888.github.io/fantnel-box-web/assets/share.png" />
 <meta property="og:image:type" content="image/png" />
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Fantnel Box — Linux in one APK" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="更新记录 · Fantnel Box" />
-<meta name="twitter:description" content="1.1.2 / 1.1.1 / 1.1.0 / 1.0.0 的改动时间线。" />
+<meta name="twitter:description" content="1.1.3 / 1.1.2 / 1.1.1 / 1.1.0 / 1.0.0 的改动时间线。" />
 <meta name="twitter:image" content="https://w123y123c123h888.github.io/fantnel-box-web/assets/share.png" />
 <meta name="theme-color" content="#05070D" />
 <script>try{var t=localStorage.getItem("fn-theme");if(t)document.documentElement.dataset.theme=t;else if(window.matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";}catch(e){}</script>
@@ -59,6 +59,16 @@
 
 <div class="timeline">
   <div class="tl reveal">
+    <div class="tl-date">2026-12-29 · v1.1.3</div>
+    <h3>假 GUI：不再报错</h3>
+    <ul>
+      <li>容器内放入假 <code>xdg-open</code> / <code>xdg-email</code> / <code>xdg-mime</code> / <code>xdg-settings</code> / <code>sensible-browser</code> / <code>x-www-browser</code> / <code>gnome-open</code> / <code>kde-open</code> / <code>www-browser</code> 占位脚本，静默返回成功；</li>
+      <li>Fantnel 启动时调 <code>xdg-open</code> 不再抛 <code>Win32Exception</code>（之前会打印「打开系统浏览器失败」和整段异常堆栈）；</li>
+      <li>资源包版本升到 v4，安装后首次启动自动重新解压。</li>
+    </ul>
+  </div>
+
+  <div class="tl v2 reveal">
     <div class="tl-date">2026-12-29 · v1.1.2</div>
     <h3>内置 Fantnel 升级到 FantNEL2</h3>
     <ul>
