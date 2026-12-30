@@ -413,6 +413,9 @@ public class Main extends Activity {
                     ui.post(this::onPortOpen);
                     return;
                 }
+                if (!relayStarted && probeDirectV6()) {
+                    ensureLoopbackRelay(WEB_PORT);
+                }
                 try { Thread.sleep(400); } catch (InterruptedException e) { return; }
             }
         }, "port-watch");
@@ -447,12 +450,19 @@ public class Main extends Activity {
 
 
     // ---- 本地中继：FantNEL2 只监听 [::1]:13521，而 Android 的 localhost 只解析到 127.0.0.1 ----
-    // 在 127.0.0.1:13521 监听并把连接转发到 [::1]:13521，这样 http://localhost:13521/ 才能真正访问。
+    // 在 127.0.0.1:13521 监听并转发到 [::1]:<Fantnel 实际端口>，使 http://localhost:13521/ 可用。
+    // 中继必须等 Fantnel 绑定端口之后再启动，否则 Fantnel 会把 13521 判为被占用而跳到 13522。
     private ServerSocket relayServer;
+    private volatile boolean relayStarted;
+    private volatile int relayTargetPort = WEB_PORT;
     private final List<Socket> relayClients = java.util.Collections.synchronizedList(new ArrayList<Socket>());
 
-    private void startLoopbackRelay() {
+    /** 在 Fantnel 已监听之后调用：绑定 127.0.0.1:13521 并转发到 [::1]:targetPort。 */
+    private synchronized void ensureLoopbackRelay(int targetPort) {
+        if (relayStarted && relayTargetPort == targetPort) return;
         stopLoopbackRelay();
+        relayTargetPort = targetPort;
+        relayStarted = true;
         Thread t = new Thread(() -> {
             try {
                 ServerSocket ss = new ServerSocket();
@@ -474,12 +484,12 @@ public class Main extends Activity {
         t.start();
     }
 
-    private void stopLoopbackRelay() {
-        synchronized (this) {
-            if (relayServer != null) {
-                try { relayServer.close(); } catch (IOException ignored) {}
-                relayServer = null;
-            }
+    private synchronized void stopLoopbackRelay() {
+        relayStarted = false;
+        relayTargetPort = WEB_PORT;
+        if (relayServer != null) {
+            try { relayServer.close(); } catch (IOException ignored) {}
+            relayServer = null;
         }
         synchronized (relayClients) {
             for (Socket s : relayClients) {
@@ -489,13 +499,29 @@ public class Main extends Activity {
         }
     }
 
+    /** 从启动日志里取 "内置服务器: http://localhost:<port>/" 的实际端口。 */
+    private static int parseServerPort(String line) {
+        if (line == null) return 0;
+        int i = line.indexOf("http://localhost:");
+        if (i < 0) return 0;
+        int j = i + "http://localhost:".length();
+        int k = j;
+        while (k < line.length() && Character.isDigit(line.charAt(k))) k++;
+        if (k == j) return 0;
+        try {
+            int p = Integer.parseInt(line.substring(j, k));
+            return (p > 0 && p < 65536) ? p : 0;
+        } catch (Exception e) { return 0; }
+    }
+
     private void relayPipe(final Socket client) {
         Socket backend = null;
         try {
+            final int target = relayTargetPort;
             backend = new Socket();
             backend.connect(new InetSocketAddress(
                     InetAddress.getByAddress(new byte[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}),
-                    WEB_PORT), 1500);
+                    target), 1500);
             final Socket b = backend;
             Thread pump = new Thread(() -> copyStream(client, b), "relay-c2s");
             pump.setDaemon(true);
@@ -518,6 +544,24 @@ public class Main extends Activity {
             while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); out.flush(); }
             try { to.shutdownOutput(); } catch (IOException ignored) {}
         } catch (Throwable ignored) {}
+    }
+
+    /** 兜底：日志没解析到端口时，直接看 [::1]:13521 是否已响应，以启动中继。 */
+    private static boolean probeDirectV6() {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL("http://[::1]:13521/index.html").openConnection();
+            c.setConnectTimeout(300);
+            c.setReadTimeout(600);
+            c.setInstanceFollowRedirects(false);
+            c.setRequestMethod("GET");
+            int code = c.getResponseCode();
+            return code > 0 && code < 500;
+        } catch (Throwable ignored) {
+            return false;
+        } finally {
+            if (c != null) c.disconnect();
+        }
     }
 
     private void onPortOpen() {
@@ -777,11 +821,14 @@ public class Main extends Activity {
         portOpen = false;
         setRunning(true);
         startPortWatch();
-        startLoopbackRelay();
 
         Sh.Sink sink = new Sh.Sink() {
             @Override public void onLine(String line) {
                 ui.post(() -> append(line));
+                if (!relayStarted) {
+                    int p = parseServerPort(line);
+                    if (p > 0) ensureLoopbackRelay(p);
+                }
             }
             @Override public void onExit(int code) {
                 ui.post(() -> {
@@ -1082,7 +1129,7 @@ public class Main extends Activity {
     }
 
     private void showAbout() {
-        String msg = "Fantnel Box 1.1.7\n\n"
+        String msg = "Fantnel Box 1.1.8\n\n"
                 + "运行环境：Ubuntu 24.04 (arm64) + proot\n"
                 + ".NET SDK：10.0.100\n"
                 + "内存上限：" + memLimit + " MB\n"
